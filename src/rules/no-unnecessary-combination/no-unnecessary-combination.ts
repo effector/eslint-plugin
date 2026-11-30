@@ -76,7 +76,7 @@ export default createRule({
 })
 
 const selector = {
-  operator: `ImportSpecifier[imported.name=/(sample|guard)/]`,
+  operator: `ImportSpecifier[imported.name=/(sample|guard|perform)/]`,
   combinator: `ImportSpecifier[imported.name=/(combine|merge)/]`,
 
   call: `[callee.type="Identifier"][arguments.length=1]`,

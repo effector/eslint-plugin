@@ -129,6 +129,46 @@ ruleTester.run("no-unnecessary-combination", rule, {
       ],
     },
     {
+      name: "combine in perform.source",
+      code: ts`
+        import { combine, createEvent, createStore, perform } from "effector"
+
+        const tick = createEvent()
+        const $x = createStore(0)
+        const $y = createStore(0)
+
+        perform({ clock: tick, source: combine({ x: $x, y: $y }), target: $x, action: (target, { x }) => target(x) })
+      `,
+      errors: [
+        {
+          messageId: "unnecessary",
+          line: 7,
+          column: 32,
+          data: { method: "combine", property: "source", operator: "perform" },
+        },
+      ],
+    },
+    {
+      name: "merge in perform.clock",
+      code: ts`
+        import { merge, createEvent, createStore, perform } from "effector"
+
+        const a = createEvent()
+        const b = createEvent()
+        const $count = createStore(0)
+
+        perform({ clock: merge([a, b]), target: $count, action: (target) => target(1) })
+      `,
+      errors: [
+        {
+          messageId: "unnecessary",
+          line: 7,
+          column: 18,
+          data: { method: "merge", property: "clock", operator: "perform" },
+        },
+      ],
+    },
+    {
       name: "merge in guard.clock",
       code: ts`
         import { merge, createEvent, guard } from "effector"
