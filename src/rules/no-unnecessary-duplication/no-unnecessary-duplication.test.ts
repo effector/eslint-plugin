@@ -172,7 +172,7 @@ ruleTester.run("no-unnecessary-duplication", rule, {
       `,
       errors: [
         {
-          messageId: "duplicate",
+          messageId: "redundant",
           line: 4,
           column: 8,
           suggestions: [
@@ -208,7 +208,7 @@ ruleTester.run("no-unnecessary-duplication", rule, {
       `,
       errors: [
         {
-          messageId: "duplicate",
+          messageId: "redundant",
           line: 2,
           column: 8,
           suggestions: [
@@ -238,7 +238,7 @@ ruleTester.run("no-unnecessary-duplication", rule, {
       `,
       errors: [
         {
-          messageId: "duplicate",
+          messageId: "redundant",
           line: 2,
           column: 8,
           suggestions: [
@@ -268,7 +268,7 @@ ruleTester.run("no-unnecessary-duplication", rule, {
       `,
       errors: [
         {
-          messageId: "duplicate",
+          messageId: "redundant",
           line: 2,
           column: 7,
           suggestions: [
@@ -291,6 +291,29 @@ ruleTester.run("no-unnecessary-duplication", rule, {
       ],
     },
     {
+      name: "perform clock + source: same identifier",
+      code: ts`
+        import { perform } from "effector"
+        perform({ clock: $store, source: $store, target, action })
+      `,
+      errors: [
+        {
+          messageId: "redundantSource",
+          line: 2,
+          column: 9,
+          suggestions: [
+            {
+              messageId: "removeSource",
+              output: ts.noformat`
+                import { perform } from "effector"
+                perform({ clock: $store,  target, action })
+              `,
+            },
+          ],
+        },
+      ],
+    },
+    {
       name: "sample clock + source: same member expression",
       code: ts`
         import { sample, createStore } from "effector"
@@ -300,7 +323,7 @@ ruleTester.run("no-unnecessary-duplication", rule, {
       `,
       errors: [
         {
-          messageId: "duplicate",
+          messageId: "redundant",
           line: 3,
           column: 8,
           suggestions: [
@@ -325,7 +348,7 @@ ruleTester.run("no-unnecessary-duplication", rule, {
           ],
         },
         {
-          messageId: "duplicate",
+          messageId: "redundant",
           line: 4,
           column: 8,
           suggestions: [

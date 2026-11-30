@@ -4,35 +4,42 @@ import { createRule } from "@/shared/create"
 import { locate } from "@/shared/locate"
 import { PACKAGE_NAME } from "@/shared/package"
 
+type Operator = "sample" | "perform"
+
 export default createRule({
   name: "no-unnecessary-duplication",
   meta: {
     type: "problem",
     docs: {
-      description: "Forbid duplicate `source` and `clock` in `sample` and `guard`.",
+      description: "Forbid duplicate `source` and `clock` in `sample` and `perform`.",
     },
     messages: {
-      duplicate: "Method `{{ method }}` has the same value for `source` and `clock`. Consider using only one of them.",
+      redundant: "Method `{{ method }}` has the same unit in `source` and `clock`, so either of them can be removed.",
+      redundantSource: "Method `{{ method }}` has the same unit in `source` and `clock`, so `source` can be removed.",
 
-      removeClock: "Remove the `clock`",
-      removeSource: "Remove the `source`",
+      removeClock: "Remove `clock`.",
+      removeSource: "Remove `source`.",
     },
     schema: [],
     hasSuggestions: true,
   },
   defaultOptions: [],
   create: (context) => {
-    const imports = new Set<string>()
+    const imports = new Map<string, Operator>()
 
     const importSelector = `ImportDeclaration[source.value=${PACKAGE_NAME.core}]`
 
     type MethodCall = Node.CallExpression & { callee: Node.Identifier; arguments: [Node.ObjectExpression] }
 
     return {
-      [`${importSelector} > ${selector.method}`]: (node: Node.ImportSpecifier) => imports.add(node.local.name),
+      [`${importSelector} > ${selector.method.sample}`]: (node: Node.ImportSpecifier) =>
+        imports.set(node.local.name, "sample"),
+      [`${importSelector} > ${selector.method.perform}`]: (node: Node.ImportSpecifier) =>
+        imports.set(node.local.name, "perform"),
 
       [`CallExpression${selector.call}:has(${selector.argument})`]: (node: MethodCall) => {
-        if (!imports.has(node.callee.name)) return
+        const operator = imports.get(node.callee.name)
+        if (!operator) return
 
         const [config] = node.arguments
 
@@ -45,36 +52,44 @@ export default createRule({
         const equal = compare(clock, source)
         if (!equal) return
 
-        const suggestions = [
-          {
-            messageId: "removeClock" as const,
-            fix: function* (fixer: TSESLint.RuleFixer) {
-              yield fixer.remove(clock.parent)
+        const removeClock = {
+          messageId: "removeClock" as const,
+          fix: function* (fixer: TSESLint.RuleFixer) {
+            yield fixer.remove(clock.parent)
 
-              const after = context.sourceCode.getTokenAfter(clock.parent)
-              if (after?.value === ",") yield fixer.remove(after)
-            },
+            const after = context.sourceCode.getTokenAfter(clock.parent)
+            if (after?.value === ",") yield fixer.remove(after)
           },
-          {
-            messageId: "removeSource" as const,
-            fix: function* (fixer: TSESLint.RuleFixer) {
-              yield fixer.remove(source.parent)
+        }
 
-              const after = context.sourceCode.getTokenAfter(source.parent)
-              if (after?.value === ",") yield fixer.remove(after)
-            },
+        const removeSource = {
+          messageId: "removeSource" as const,
+          fix: function* (fixer: TSESLint.RuleFixer) {
+            yield fixer.remove(source.parent)
+
+            const after = context.sourceCode.getTokenAfter(source.parent)
+            if (after?.value === ",") yield fixer.remove(after)
           },
-        ]
+        }
 
         const data = { method: node.callee.name }
-        context.report({ node: config, messageId: "duplicate", data, suggest: suggestions })
+
+        switch (operator) {
+          case "sample":
+            return context.report({ node: config, messageId: "redundant", data, suggest: [removeClock, removeSource] })
+          case "perform":
+            return context.report({ node: config, messageId: "redundantSource", data, suggest: [removeSource] })
+        }
       },
     }
   },
 })
 
 const selector = {
-  method: `ImportSpecifier[imported.name=/(sample|guard)/]`,
+  method: {
+    sample: `ImportSpecifier[imported.name=/(sample|guard)/]`,
+    perform: `ImportSpecifier[imported.name="perform"]`,
+  },
   call: `[callee.type="Identifier"][arguments.length=1]`,
   argument: `ObjectExpression.arguments`,
 }
