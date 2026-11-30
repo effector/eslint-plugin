@@ -32,7 +32,7 @@ export default createRule({
         const isStore = isType.store(type, services.program)
         if (!isStore) return
 
-        const name = nameOf.expression.simple(node.callee.object)
+        const name = nameOf.expression.label(node.callee.object)
 
         if (name) context.report({ node, messageId: "named", data: { name } })
         else context.report({ node, messageId: "anonymous" })

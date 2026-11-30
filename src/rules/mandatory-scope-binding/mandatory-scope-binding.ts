@@ -54,7 +54,7 @@ export default createRule({
     }
 
     const report = (node: UsageNode) => {
-      const name = nameOf.expression.simple(node) ?? "<expression>"
+      const name = nameOf.expression.label(node) ?? "<expression>"
       context.report({ node, messageId: "useUnitNeeded", data: { name } })
     }
 

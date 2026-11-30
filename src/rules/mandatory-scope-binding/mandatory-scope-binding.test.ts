@@ -476,7 +476,7 @@ ruleTester.run("mandatory-scope-binding", rule, {
           return <button>click</button>
         }
       `,
-      errors: [{ messageId: "useUnitNeeded", line: 5, column: 30, data: { name: "clicked" } }],
+      errors: [{ messageId: "useUnitNeeded", line: 5, column: 30, data: { name: "model.clicked" } }],
     },
     {
       name: "optional event prop call",
@@ -497,7 +497,7 @@ ruleTester.run("mandatory-scope-binding", rule, {
 
         const Button = () => <button onClick={model.clicked}>click</button>
       `,
-      errors: [{ messageId: "useUnitNeeded", line: 4, column: 39, data: { name: "clicked" } }],
+      errors: [{ messageId: "useUnitNeeded", line: 4, column: 39, data: { name: "model.clicked" } }],
     },
     {
       name: "event in useState (lazy initializer)",
@@ -593,7 +593,7 @@ ruleTester.run("mandatory-scope-binding", rule, {
           return <button>click</button>
         }
       `,
-      errors: [{ messageId: "useUnitNeeded", line: 7, column: 12, data: { name: "mounted" } }],
+      errors: [{ messageId: "useUnitNeeded", line: 7, column: 12, data: { name: "model.mounted" } }],
     },
     {
       name: "event in jsx slot of an untyped component",

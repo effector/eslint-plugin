@@ -61,7 +61,7 @@ ruleTester.run("no-getState", rule, {
 
         const value = some.store.getState()
       `,
-      errors: [{ line: 5, column: 15, messageId: "named", data: { name: "store" } }],
+      errors: [{ line: 5, column: 15, messageId: "named", data: { name: "some.store" } }],
     },
     {
       name: "deep nested object",
@@ -73,7 +73,29 @@ ruleTester.run("no-getState", rule, {
 
         const value = some.store.$data.getState()
       `,
-      errors: [{ line: 6, column: 15, messageId: "named", data: { name: "$data" } }],
+      errors: [{ line: 6, column: 15, messageId: "named", data: { name: "some.store.$data" } }],
+    },
+    {
+      name: "nested object by string key",
+      code: ts`
+        import { createStore } from "effector"
+
+        const some = { $data: createStore(null) }
+
+        const value = some["$data"].getState()
+      `,
+      errors: [{ line: 5, column: 15, messageId: "named", data: { name: "some.$data" } }],
+    },
+    {
+      name: "nested object behind a call",
+      code: ts`
+        import { createStore } from "effector"
+
+        const some = () => ({ $data: createStore(null) })
+
+        const value = some().$data.getState()
+      `,
+      errors: [{ line: 5, column: 15, messageId: "named", data: { name: "$data" } }],
     },
     {
       name: "anonymous expression",

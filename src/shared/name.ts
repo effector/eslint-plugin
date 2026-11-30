@@ -1,4 +1,4 @@
-import { type TSESTree as Node, AST_NODE_TYPES as NodeType } from "@typescript-eslint/utils"
+import { ASTUtils, type TSESTree as Node, AST_NODE_TYPES as NodeType } from "@typescript-eslint/utils"
 
 type FunctionNode = Node.FunctionDeclaration | Node.FunctionExpression | Node.ArrowFunctionExpression
 
@@ -28,10 +28,21 @@ function calleeToName(callee: Node.Expression): Node.Identifier | null {
   else return null
 }
 
-function simpleExpressionToName(node: Node.Expression): string | null {
+// extract member access name from expression
+function expressionToPath(node: Node.Expression): string | null {
   if (node.type === NodeType.Identifier) return node.name
-  if (node.type === NodeType.MemberExpression && !node.computed) return node.property.name
-  return null
+  if (node.type !== NodeType.MemberExpression) return null
+
+  const property = ASTUtils.getPropertyName(node)
+
+  if (property) return expressionToPath(node.object)?.concat(".", property) ?? null
+  else return null
 }
 
-export const nameOf = { function: functionToName, callee: calleeToName, expression: { simple: simpleExpressionToName } }
+function expressionToLabel(node: Node.Expression): string | null {
+  if (node.type === NodeType.MemberExpression && !node.computed) return expressionToPath(node) ?? node.property.name
+  else return expressionToPath(node)
+}
+
+const expression = { path: expressionToPath, label: expressionToLabel }
+export const nameOf = { function: functionToName, callee: calleeToName, expression }
