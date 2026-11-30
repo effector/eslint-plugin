@@ -11,8 +11,8 @@ export default createRule({
       description: "Enforce a Gate is named capitalized like a React Component",
     },
     messages: {
-      invalid: 'Gate "{{ current }}" should be named with first capital letter, rename it to "{{ fixed }}"',
-      rename: 'Rename "{{ current }}" to "{{ fixed }}"',
+      invalid: 'Gate "{{ current }}" should be named with first capital letter, rename it to "{{ fixed }}".',
+      rename: 'Rename "{{ current }}" to "{{ fixed }}".',
     },
     schema: [],
     hasSuggestions: true,

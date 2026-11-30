@@ -16,8 +16,8 @@ export default createRule({
       description: "Enforce Fx as a suffix for any Effector Effect.",
     },
     messages: {
-      invalid: 'Effect "{{ current }}" should be named with `Fx` suffix, rename it to "{{ fixed }}"',
-      rename: 'Rename "{{ current }}" to "{{ fixed }}"',
+      invalid: 'Effect "{{ current }}" should be named with `Fx` suffix, rename it to "{{ fixed }}".',
+      rename: 'Rename "{{ current }}" to "{{ fixed }}".',
     },
     schema: [],
     hasSuggestions: true,

@@ -17,8 +17,8 @@ export default createRule<[Options], "invalid" | "rename">({
       description: "Enforce $ as a prefix/postfix for any Effector `Store`",
     },
     messages: {
-      invalid: 'Store "{{ current }}" should be named with a `$` {{ convention }}, rename it to "{{ fixed }}"',
-      rename: 'Rename "{{ current }}" to "{{ fixed }}"',
+      invalid: 'Store "{{ current }}" should be named with a `$` {{ convention }}, rename it to "{{ fixed }}".',
+      rename: 'Rename "{{ current }}" to "{{ fixed }}".',
     },
     schema: [
       {
