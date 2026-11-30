@@ -11,7 +11,7 @@ export default createRule({
   meta: {
     type: "problem",
     docs: {
-      description: "Forbid providing duplicate units in `clock` and `source` arrays in `sample` and `guard`.",
+      description: "Forbid providing duplicate units in `clock` and `source` arrays in `sample` and `perform`.",
     },
     messages: {
       duplicate: "`{{ field }}` contains a duplicate unit `{{ unit }}`.",
@@ -82,7 +82,7 @@ export default createRule({
 })
 
 const selector = {
-  method: `ImportSpecifier[imported.name=/(sample|guard)/]`,
+  method: `ImportSpecifier[imported.name=/(sample|guard|perform)/]`,
   call: `[callee.type="Identifier"][arguments.length=1]`,
   argument: `ObjectExpression.arguments`,
 }

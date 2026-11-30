@@ -4,7 +4,7 @@ description: Forbid duplicate units in clock/source arrays
 
 # effector/no-duplicate-clock-or-source-array-values
 
-This rule forbids duplicate units in the array form of `clock` or `source` for `sample` and `guard`.
+This rule forbids duplicate units in the array form of `clock` or `source` in Effector operators like `sample` and `perform`.
 
 Duplicate units in a `clock` array do not change runtime behavior and thus are almost always a mistake. This typically occurs due to copy-paste errors or during refactoring when dealing with many units with similar names.
 

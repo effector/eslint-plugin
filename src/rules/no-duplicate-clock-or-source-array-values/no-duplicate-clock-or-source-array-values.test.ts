@@ -110,6 +110,39 @@ ruleTester.run("no-duplicate-clock-or-source-array-values", rule, {
       ],
     },
     {
+      name: "perform duplicate clock units",
+      code: ts`
+        import { perform, createEvent, createStore } from "effector"
+
+        const event = createEvent()
+        const $count = createStore(0)
+
+        perform({ clock: [event, event], target: $count, action: (target) => target(1) })
+      `,
+      errors: [
+        {
+          messageId: "duplicate",
+          data: { field: "clock", unit: "event" },
+          line: 6,
+          column: 26,
+          suggestions: [
+            {
+              messageId: "remove",
+              data: { unit: "event" },
+              output: ts`
+                import { perform, createEvent, createStore } from "effector"
+
+                const event = createEvent()
+                const $count = createStore(0)
+
+                perform({ clock: [event${/* after-fix spacing */ " "}], target: $count, action: (target) => target(1) })
+              `,
+            },
+          ],
+        },
+      ],
+    },
+    {
       name: "guard duplicate units (member)",
       code: ts`
         import { guard, createStore } from "effector"
