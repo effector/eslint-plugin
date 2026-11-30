@@ -97,7 +97,7 @@ function Counter() {
 This rule detects:
 
 1. **Direct Effector API calls**: `createStore`, `createEvent`, `createEffect`, `createDomain`, `createApi`, `restore`
-2. **Effector operators**: `sample`, `guard`, `forward`, `merge`, `split`, `combine`, `attach`
+2. **Effector operators**: `sample`, `guard`, `forward`, `merge`, `split`, `combine`, `attach`, `perform`
 3. **Custom factory functions**: Functions that return objects containing Effector units (requires TypeScript)
 
 The rule uses TypeScript type information to detect custom factories that return Effector units.

@@ -16,7 +16,7 @@ const EFFECTOR_FACTORIES = new Set([
   "restore",
 ])
 
-const EFFECTOR_OPERATORS = new Set(["sample", "guard", "forward", "merge", "split", "combine", "attach"])
+const EFFECTOR_OPERATORS = new Set(["sample", "guard", "forward", "merge", "split", "combine", "attach", "perform"])
 
 const REACT_HOOKS_SPEC = {
   from: "package" as const,

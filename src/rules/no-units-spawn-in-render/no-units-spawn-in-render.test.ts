@@ -248,6 +248,23 @@ ruleTester.run("no-units-spawn-in-render", rule, {
       errors: [{ messageId: "noOperatorInRender", line: 8, column: 3, data: { name: "sample" } }],
     },
     {
+      name: "perform operator in component body",
+      code: tsx`
+        import React from "react"
+        import { createStore, createEvent, perform } from "effector"
+
+        const $store = createStore(0)
+        const clicked = createEvent()
+
+        const Component: React.FC = () => {
+          perform({ clock: clicked, target: $store, action: (target) => target(1) })
+
+          return <div>hello</div>
+        }
+      `,
+      errors: [{ messageId: "noOperatorInRender", line: 8, column: 3, data: { name: "perform" } }],
+    },
+    {
       name: "combine operator in component body",
       code: tsx`
         import React from "react"
