@@ -2,6 +2,7 @@ import { type TSESTree as Node, AST_NODE_TYPES as NodeType, type TSESLint } from
 
 import { createRule } from "@/shared/create"
 import { locate } from "@/shared/locate"
+import { nameOf } from "@/shared/name"
 import { PACKAGE_NAME } from "@/shared/package"
 
 type FieldName = "clock" | "source"
@@ -36,10 +37,8 @@ export default createRule({
         .filter((item) => item.type !== NodeType.SpreadElement)
 
       for (const entry of entries) {
-        const root = traverseToRoot(entry)
-        if (!root) continue
-
-        const name = [root.node.name, ...root.path].join(".")
+        const name = nameOf.expression.path(entry)
+        if (!name) continue
 
         if (seen.has(name)) report(entry, name, field)
         else seen.set(name, entry)
@@ -85,16 +84,4 @@ const selector = {
   method: `ImportSpecifier[imported.name=/(sample|guard|perform)/]`,
   call: `[callee.type="Identifier"][arguments.length=1]`,
   argument: `ObjectExpression.arguments`,
-}
-
-type NodeReference = { node: Node.Identifier; path: string[] }
-
-// traverse plain member expression
-function traverseToRoot(node: Node.Expression, path: string[] = []): NodeReference | null {
-  if (node.type === NodeType.Identifier) return { node, path }
-
-  if (node.type === NodeType.MemberExpression && node.property.type === NodeType.Identifier)
-    return traverseToRoot(node.object, [node.property.name, ...path])
-
-  return null
 }

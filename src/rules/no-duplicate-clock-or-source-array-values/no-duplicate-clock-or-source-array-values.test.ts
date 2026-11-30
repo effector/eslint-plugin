@@ -42,6 +42,17 @@ ruleTester.run("no-duplicate-clock-or-source-array-values", rule, {
       `,
     },
     {
+      name: "dynamic key vs same-named property",
+      code: ts`
+        import { sample, createEvent } from "effector"
+
+        const model = { clicked: createEvent(), key: createEvent() }
+        declare const key: "clicked"
+
+        sample({ clock: [model[key], model.key] })
+      `,
+    },
+    {
       name: "ignores same-named import from another package",
       code: ts`
         import { sample } from "lodash"
@@ -192,6 +203,37 @@ ruleTester.run("no-duplicate-clock-or-source-array-values", rule, {
 
                 guard({ clock: [a.b.c.$store, a.b.c.$store], filter: Boolean })
                 guard({ source: [a.b.c.$store${/* after-fix spacing */ " "}] })
+              `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: "sample duplicate units (string key)",
+      code: ts`
+        import { sample, createEvent } from "effector"
+
+        const model = { clicked: createEvent() }
+
+        sample({ clock: [model.clicked, model["clicked"]] })
+      `,
+      errors: [
+        {
+          messageId: "duplicate",
+          data: { field: "clock", unit: "model.clicked" },
+          line: 5,
+          column: 33,
+          suggestions: [
+            {
+              messageId: "remove",
+              data: { unit: "model.clicked" },
+              output: ts`
+                import { sample, createEvent } from "effector"
+
+                const model = { clicked: createEvent() }
+
+                sample({ clock: [model.clicked${/* after-fix spacing */ " "}] })
               `,
             },
           ],
