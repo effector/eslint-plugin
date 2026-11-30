@@ -73,6 +73,19 @@ ruleTester.run("keep-options-order", rule, {
       `,
     },
     {
+      name: "correct perform",
+      code: ts`
+        import { createEvent, createStore, perform } from "effector"
+
+        const clock = createEvent()
+        const source = createStore(0)
+        const target = createEvent()
+        const action = () => undefined
+
+        perform({ clock, source, target, action, batch: true, name: "perform" })
+      `,
+    },
+    {
       name: "ignores spread",
       code: ts`
         import { sample } from "effector"
@@ -167,6 +180,44 @@ ruleTester.run("keep-options-order", rule, {
                 const target = createEvent()
 
                 sample({ clock, source, filter, fn, target, batch: true })
+              `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: "wrong perform order",
+      code: ts`
+        import { createEvent, createStore, perform } from "effector"
+
+        const clock = createEvent()
+        const source = createStore(0)
+        const target = createEvent()
+        const action = () => undefined
+
+        perform({ action, target, clock, source })
+      `,
+      errors: [
+        {
+          messageId: "invalidOrder",
+          line: 8,
+          data: {
+            correctOrder: "clock -> source -> target -> action",
+            currentOrder: "action -> target -> clock -> source",
+          },
+          suggestions: [
+            {
+              messageId: "changeOrder",
+              output: ts`
+                import { createEvent, createStore, perform } from "effector"
+
+                const clock = createEvent()
+                const source = createStore(0)
+                const target = createEvent()
+                const action = () => undefined
+
+                perform({ clock, source, target, action })
               `,
             },
           ],
