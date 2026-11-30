@@ -1,18 +1,33 @@
 ---
-description: Forbid useless calls of sample and guard
+description: Forbid useless calls of sample, perform and guard
 ---
 
 # effector/no-useless-methods
 
-Call of `guard` or `sample` without `target` or variable assignment is useless as it does not have any runtime effect. Either add a `target` parameter or assign the result to a variable for later use.
+Effector operators like `sample` or `perform` only have a runtime effect when something can trigger them and their result can be received and read. A call that can never be triggered, or whose result can never be seen, is useless and can be omitted.
+
+`sample` without `target` computes a result that nothing receives, so either add `target` or store the result in a variable for later use
 
 ```ts
-// 👎 can be omitted
-guard({ clock: trigger, filter: Boolean })
+// 👎 can never read the result
+sample({ clock: send, filter: Boolean })
 
-// 👍 makes sense
-const target1 = guard({ clock: trigger, filter: Boolean })
+// 👍 result is received into a new event target
+const submitted = sample({ clock: send, filter: Boolean })
 
-// 👍 make sense too
-guard({ clock: trigger, filter: Boolean, target: target2 })
+// 👍 result is received into an existing target
+sample({ clock: send, filter: Boolean, target: submitted })
+```
+
+`perform` without `clock` returns the only event that can run `action`, so either add `clock` or store that event in a variable for later use
+
+```ts
+// 👎 can't execute `action`, ever
+perform({ target, action })
+
+// 👍 can execute the action via the variable
+const run = perform({ target, action })
+
+// 👍 will run the action on `trigger`
+perform({ clock: trigger, target, action })
 ```

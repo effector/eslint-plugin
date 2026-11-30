@@ -6,22 +6,24 @@ import { createRule } from "@/shared/create"
 import { locate } from "@/shared/locate"
 import { PACKAGE_NAME } from "@/shared/package"
 
+type Operator = "sample" | "perform"
+
 export default createRule({
   name: "no-useless-methods",
   meta: {
     type: "problem",
     docs: {
-      description: "Forbid useless calls of `sample` and `guard`.",
+      description: "Forbid useless calls of `sample`, `perform` and `guard`.",
     },
     messages: {
       uselessMethod:
-        "Method `{{ method }}` does nothing in this case. You should assign the result to variable or pass `target` to it.",
+        "Method `{{ method }}` does nothing in this case. You should assign the result to variable or pass `{{ option }}` to it.",
     },
     schema: [],
   },
   defaultOptions: [],
   create: (context) => {
-    const imports = new Set<string>()
+    const imports = new Map<string, Operator>()
 
     const source = context.sourceCode
     const visitorKeys = source.visitorKeys
@@ -45,11 +47,14 @@ export default createRule({
       "BlockStatement": () => usageStack.push(false),
       "BlockStatement:exit": () => usageStack.pop(),
 
-      [`${importSelector} > ${selector.method}`]: (node: Node.ImportSpecifier) => imports.add(node.local.name),
+      [`${importSelector} > ${selector.method.sample}`]: (node: Node.ImportSpecifier) =>
+        imports.set(node.local.name, "sample"),
+      [`${importSelector} > ${selector.method.perform}`]: (node: Node.ImportSpecifier) =>
+        imports.set(node.local.name, "perform"),
 
       [`CallExpression[callee.type="Identifier"]`]: (node: MethodCall) => {
-        const isTracked = imports.has(node.callee.name)
-        if (!isTracked) return
+        const operator = imports.get(node.callee.name)
+        if (!operator) return
 
         const isUsed = usageStack.at(-1) ?? false
         if (isUsed) return
@@ -57,30 +62,38 @@ export default createRule({
         if (node.parent.type === NodeType.CallExpression /* used as argument */) return
 
         const [config] = node.arguments
+        const option = NEED_OPTION[operator]
 
         if (config?.type === NodeType.ObjectExpression) {
-          const target = locate.property("target", config)?.value
-
-          if (target) return
+          const value = locate.property(option, config)?.value
+          if (value) return
         }
 
-        // a CallExpression is never a direct child of Program, so the grandparent always exists
-        const grandparent = node.parent.parent!
+        if (TARGET_LIKE[operator]) {
+          // a CallExpression is never a direct child of Program, so the grandparent always exists
+          const grandparent = node.parent.parent!
 
-        const ancestry = source.getAncestors(grandparent) as ESNode[]
-        const isWatched = esquery.matches(grandparent as ESNode, query.watch, ancestry, { visitorKeys })
+          const ancestry = source.getAncestors(grandparent) as ESNode[]
+          const consumed = esquery.matches(grandparent as ESNode, query.watch, ancestry, { visitorKeys })
 
-        if (isWatched) return
+          if (consumed) return
+        }
 
         const method = node.callee.name
-        context.report({ node, messageId: "uselessMethod", data: { method } })
+        context.report({ node, messageId: "uselessMethod", data: { method, option } })
       },
     }
   },
 })
 
+const NEED_OPTION = { sample: "target", perform: "clock" }
+const TARGET_LIKE = { sample: true, perform: false }
+
 const selector = {
-  method: `ImportSpecifier[imported.name=/(sample|guard)/]`,
+  method: {
+    sample: `ImportSpecifier[imported.name=/(sample|guard)/]`,
+    perform: `ImportSpecifier[imported.name="perform"]`,
+  },
 }
 
 const query = {

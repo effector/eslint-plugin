@@ -34,6 +34,17 @@ ruleTester.run("no-useless-methods", rule, {
       `,
     },
     {
+      name: "perform with clock",
+      code: ts`
+        import { createEvent, createStore, perform } from "effector"
+
+        const trigger = createEvent()
+        const $count = createStore(0)
+
+        perform({ clock: trigger, target: $count, action: (target) => target(1) })
+      `,
+    },
+    {
       name: "ignores untracked calls",
       code: ts`
         import { allSettled, fork } from "effector"
@@ -108,7 +119,7 @@ ruleTester.run("no-useless-methods", rule, {
         const trigger = createEvent()
         guard({ clock: trigger, filter: Boolean })
       `,
-      errors: [{ messageId: "uselessMethod", line: 4, data: { method: "guard" } }],
+      errors: [{ messageId: "uselessMethod", line: 4, data: { method: "guard", option: "target" } }],
     },
     {
       name: "guard source",
@@ -118,7 +129,7 @@ ruleTester.run("no-useless-methods", rule, {
         const trigger = createEvent()
         guard({ source: trigger, filter: Boolean })
       `,
-      errors: [{ messageId: "uselessMethod", line: 4, data: { method: "guard" } }],
+      errors: [{ messageId: "uselessMethod", line: 4, data: { method: "guard", option: "target" } }],
     },
     {
       name: "sample clock",
@@ -128,7 +139,7 @@ ruleTester.run("no-useless-methods", rule, {
         const trigger = createEvent()
         sample({ clock: trigger, fn: Boolean })
       `,
-      errors: [{ messageId: "uselessMethod", line: 4, data: { method: "sample" } }],
+      errors: [{ messageId: "uselessMethod", line: 4, data: { method: "sample", option: "target" } }],
     },
     {
       name: "sample source",
@@ -138,7 +149,7 @@ ruleTester.run("no-useless-methods", rule, {
         const trigger = createEvent()
         sample({ source: trigger, fn: Boolean })
       `,
-      errors: [{ messageId: "uselessMethod", line: 4, data: { method: "sample" } }],
+      errors: [{ messageId: "uselessMethod", line: 4, data: { method: "sample", option: "target" } }],
     },
     {
       name: "sample positional",
@@ -147,7 +158,29 @@ ruleTester.run("no-useless-methods", rule, {
 
         sample(trigger, source)
       `,
-      errors: [{ messageId: "uselessMethod", line: 3, data: { method: "sample" } }],
+      errors: [{ messageId: "uselessMethod", line: 3, data: { method: "sample", option: "target" } }],
+    },
+    {
+      name: "perform without clock",
+      code: ts`
+        import { createStore, perform } from "effector"
+
+        const $count = createStore(0)
+
+        perform({ target: $count, action: (target) => target(1) })
+      `,
+      errors: [{ messageId: "uselessMethod", line: 5, data: { method: "perform", option: "clock" } }],
+    },
+    {
+      name: "watched perform without clock",
+      code: ts`
+        import { createStore, perform } from "effector"
+
+        const $count = createStore(0)
+
+        perform({ target: $count, action: (target) => target(1) }).watch(console.log)
+      `,
+      errors: [{ messageId: "uselessMethod", line: 5, data: { method: "perform", option: "clock" } }],
     },
     {
       name: "function nested",
@@ -161,7 +194,7 @@ ruleTester.run("no-useless-methods", rule, {
           },
         })
       `,
-      errors: [{ messageId: "uselessMethod", line: 6, data: { method: "sample" } }],
+      errors: [{ messageId: "uselessMethod", line: 6, data: { method: "sample", option: "target" } }],
     },
     {
       name: "sample in for loop",
@@ -172,7 +205,7 @@ ruleTester.run("no-useless-methods", rule, {
 
         for (const i = 0; i < 10; i++) sample({ source })
       `,
-      errors: [{ messageId: "uselessMethod", line: 5, column: 32, data: { method: "sample" } }],
+      errors: [{ messageId: "uselessMethod", line: 5, column: 32, data: { method: "sample", option: "target" } }],
     },
   ],
 })
