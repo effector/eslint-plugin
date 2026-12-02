@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.20.0
+
+### Minor Changes
+
+- 606ea29: Update `no-unnecessary-combination` to report useless `merge` and `combine` in `perform` operator
+- dbb00b7: Add new rule `no-effect-use` to forbid `.use` on effects, enabled in `future` preset
+- af42b5d: Treat nullish unit types as units in every rule (optional chaining, nullable bindings)
+- 72c9126: Update `no-unnecessary-duplication` to report a `perform` call with a `source` that duplicates `clock`
+- 1ad73f0: Update `no-units-spawn-in-render` to report `perform` in React components and hooks
+- 6878c09: Update `keep-options-order` to check `perform` option order
+- b15b066: Update `no-duplicate-clock-or-source-array-values` to check `clock` and `source` in `perform` operator
+- 4f298f6: Update & require Node.js 22.13 or newer
+- fe41061: Improve `no-getState` and `mandatory-scope-binding` member expression display in error messages
+- a6400ea: Update `no-useless-methods` to report useless `clock`-less `perform` calls
+
+### Patch Changes
+
+- 262e208: Improve `strict-effect-handlers` to track optional-chained awaited calls
+- f65db38: Fix `no-duplicate-clock-or-source-array-values` to properly compare units by shared member access path
+
 ## v0.19.0
 
 ### Minor Changes
