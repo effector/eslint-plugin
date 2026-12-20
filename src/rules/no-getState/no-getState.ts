@@ -13,9 +13,8 @@ export default createRule({
     },
     messages: {
       named:
-        "Method `.getState` used on store `{{ name }}` can lead to race conditions. Replace with with `sample` or `attach`.",
-      anonymous:
-        "Method `.getState` used on store can lead to race conditions. Replace with with `sample` or `attach`.",
+        "Method `.getState` used on store `{{ name }}` can lead to race conditions. Replace it with `sample` or `attach`.",
+      anonymous: "Method `.getState` used on store can lead to race conditions. Replace it with `sample` or `attach`.",
     },
     schema: [],
   },
