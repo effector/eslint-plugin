@@ -31,7 +31,7 @@ export default createRule({
         if (!isGate) return
 
         const current = node.id.name
-        const fixed = current[0]!.toUpperCase() + current.slice(1)
+        const fixed = current.replace(GateRegex, (first) => first.toUpperCase())
 
         const data = { current, fixed }
 
@@ -47,4 +47,4 @@ export default createRule({
   },
 })
 
-const GateRegex = /^[^A-Z]/
+const GateRegex = /^\p{Changes_When_Uppercased}/u

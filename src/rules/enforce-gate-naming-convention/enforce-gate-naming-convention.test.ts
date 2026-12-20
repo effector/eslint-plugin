@@ -38,6 +38,31 @@ ruleTester.run("enforce-gate-naming-convention", rule, {
       `,
     },
     {
+      name: "leading symbol",
+      code: ts`
+        import { createGate } from "effector-react"
+
+        const $PageGate = createGate()
+        const _gate = createGate()
+      `,
+    },
+    {
+      name: "non-ASCII capital letter",
+      code: ts`
+        import { createGate } from "effector-react"
+
+        const ÉditeurGate = createGate()
+      `,
+    },
+    {
+      name: "uncased letter",
+      code: ts`
+        import { createGate } from "effector-react"
+
+        const つGate = createGate()
+      `,
+    },
+    {
       name: "unrelated type",
       code: ts`
         class Gate {}
@@ -67,6 +92,56 @@ ruleTester.run("enforce-gate-naming-convention", rule, {
                 import { createGate } from "effector-react"
 
                 const SomeGate = createGate()
+              `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: "non-ASCII lowercase letter",
+      code: ts`
+        import { createGate } from "effector-react"
+
+        const éditeurGate = createGate()
+      `,
+      errors: [
+        {
+          messageId: "invalid",
+          line: 3,
+          suggestions: [
+            {
+              messageId: "rename",
+              data: { current: "éditeurGate", fixed: "ÉditeurGate" },
+              output: ts`
+                import { createGate } from "effector-react"
+
+                const ÉditeurGate = createGate()
+              `,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      name: "astral lowercase letter",
+      code: ts`
+        import { createGate } from "effector-react"
+
+        const 𐐨Gate = createGate()
+      `,
+      errors: [
+        {
+          messageId: "invalid",
+          line: 3,
+          suggestions: [
+            {
+              messageId: "rename",
+              data: { current: "𐐨Gate", fixed: "𐐀Gate" },
+              output: ts`
+                import { createGate } from "effector-react"
+
+                const 𐐀Gate = createGate()
               `,
             },
           ],
