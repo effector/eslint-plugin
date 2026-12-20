@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.1
+
+### Patch Changes
+
+- 60b10f6: Fix `enforce-gate-naming-convention` to report identifiers where casing matters (#187)
+- d5942ce: Fix `no-unnecessary-combination` to not report runtime-affecting `merge` calls in `source` (#186)
+- fb29dad: Fix `no-getState` typo in an error message (#188)
+
 ## v0.20.0
 
 ### Minor Changes
