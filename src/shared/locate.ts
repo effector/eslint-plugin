@@ -1,6 +1,6 @@
 import { type TSESTree as Node, AST_NODE_TYPES as NodeType } from "@typescript-eslint/utils"
 
-type RegularProperty = Node.Property & { key: Node.Identifier }
+type RegularProperty = Node.ObjectExpressionProperty & { key: Node.Identifier }
 
 const property = (key: string, node: Node.ObjectExpression) =>
   node.properties.find(
