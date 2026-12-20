@@ -60,15 +60,14 @@ export default createRule({
         if (source?.type === NodeType.CallExpression && source.callee.type === NodeType.Identifier) {
           const method = combinators.get(source.callee.name)
 
-          // both "combine" and "merge" match here
-          if (!method) return
+          // source only combines
+          if (method === "combine") {
+            // skip if `combine` has fn specified
+            if (source.arguments.length > 1 && isFunction(source.arguments.at(-1)!, services)) return
 
-          // skip if `combine` has fn specified
-          if (method === "combine" && source.arguments.length > 1 && isFunction(source.arguments.at(-1)!, services))
-            return
-
-          const data = { method: source.callee.name, property: "source", operator: node.callee.name }
-          context.report({ node: source, messageId: "unnecessary", data })
+            const data = { method: source.callee.name, property: "source", operator: node.callee.name }
+            context.report({ node: source, messageId: "unnecessary", data })
+          }
         }
       },
     }

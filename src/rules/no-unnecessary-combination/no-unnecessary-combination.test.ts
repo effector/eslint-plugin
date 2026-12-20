@@ -88,6 +88,28 @@ ruleTester.run("no-unnecessary-combination", rule, {
         sample({ source: combine($x, $x, fn) })
       `,
     },
+    {
+      name: "merge in guard.source",
+      code: ts`
+        import { merge, createEvent, guard } from "effector"
+
+        const a = createEvent()
+        const b = createEvent()
+
+        guard({ clock: a, source: merge([a, b]), filter: Boolean })
+      `,
+    },
+    {
+      name: "merge in sample.source",
+      code: ts`
+        import { merge, createEvent, sample } from "effector"
+
+        const a = createEvent()
+        const b = createEvent()
+
+        sample({ clock: a, source: merge([a, b]), fn: (v) => v })
+      `,
+    },
   ],
   invalid: [
     {
@@ -203,45 +225,6 @@ ruleTester.run("no-unnecessary-combination", rule, {
           line: 6,
           column: 17,
           data: { method: "merge", property: "clock", operator: "sample" },
-        },
-      ],
-    },
-
-    {
-      name: "merge in guard.source",
-      code: ts`
-        import { merge, createEvent, guard } from "effector"
-
-        const a = createEvent()
-        const b = createEvent()
-
-        guard({ clock: a, source: merge([a, b]), filter: Boolean })
-      `,
-      errors: [
-        {
-          messageId: "unnecessary",
-          line: 6,
-          column: 27,
-          data: { method: "merge", property: "source", operator: "guard" },
-        },
-      ],
-    },
-    {
-      name: "merge in sample.source",
-      code: ts`
-        import { merge, createEvent, sample } from "effector"
-
-        const a = createEvent()
-        const b = createEvent()
-
-        sample({ clock: a, source: merge([a, b]), fn: (v) => v })
-      `,
-      errors: [
-        {
-          messageId: "unnecessary",
-          line: 6,
-          column: 28,
-          data: { method: "merge", property: "source", operator: "sample" },
         },
       ],
     },
